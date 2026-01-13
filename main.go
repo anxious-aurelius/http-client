@@ -2,6 +2,9 @@ package main
 
 import (
 	"fmt"
+	"io"
+	"log"
+	"net/http"
 	"net/url"
 	"os"
 )
@@ -13,17 +16,33 @@ func main() {
 		fmt.Println("Usage: ./main.go <url>")
 		fmt.Println("There should be only one URL argument supplied.")
 		os.Exit(1)
-	} else {
-		fmt.Printf("Hitting url endpoint: %v\n", args[1])
-		//checking if url is valid
-		if _, err := url.ParseRequestURI(args[1]); err != nil {
-			fmt.Printf("URL is in invalid format: %s\n", err)
-			os.Exit(1)
-		}
-
-		fmt.Printf("URL : %v is valid", args[1])
-		os.Exit(0)
-
 	}
+
+	fmt.Println("Validating input URL.")
+	if _, err := url.ParseRequestURI(args[1]); err != nil {
+		fmt.Printf("URL is in invalid format: %s\n", err)
+		os.Exit(1)
+	}
+
+	fmt.Printf("Input URL : %v is valid.\n", args[1])
+
+	response, err := http.Get(args[1])
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	defer response.Body.Close()
+
+	body, err := io.ReadAll(response.Body)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf("HTTP Status Code : %d\n", response.StatusCode)
+	fmt.Printf("Body : %s\n", body)
+
+	os.Exit(0)
 
 }
